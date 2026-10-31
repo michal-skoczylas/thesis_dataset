@@ -13,6 +13,37 @@ from convert_grayscale import detect_and_convert_image
 
 VALID_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".webp", ".tif", ".tiff"}
 
+KNOWN_DISTANCES = [
+    "1metr", "1_4metra", "1_5metra", "1_7metra", "2_3metra", "2_5metra", "2metry",
+    "1m", "1.4m", "1.5m", "1.7m", "2.3m", "2.5m", "2.0m", "2m"
+]
+GESTURE_MAP = {
+    "l_left": "left",
+    "l_right": "right",
+    "left": "left",
+    "right": "right",
+    "closehand": "closehand",
+    "openhand": "openhand",
+    "dislike": "dislike",
+    "ok": "ok",
+    "shaka": "shaka",
+    "v": "v",
+}
+
+
+def split_dist_gesture(part: str):
+    """
+    Rozdziela złożoną nazwę folderu (np. 1metr_closehand lub 1_5metra_L_left)
+    na krotkę: (odległość, gest), np. ('1metr', 'closehand') lub ('1_5metra', 'left').
+    """
+    p_low = part.lower()
+    for d in sorted(KNOWN_DISTANCES, key=len, reverse=True):
+        if p_low.startswith(d.lower() + "_"):
+            g_raw = p_low[len(d) + 1:]
+            g = GESTURE_MAP.get(g_raw, g_raw)
+            return d, g
+    return None
+
 
 def natural_sort_key(path: Path):
     """
@@ -130,10 +161,20 @@ def sample_directory(
 
         # Usunięcie zbędnego poziomu podfolderu kamery (np. /camera_rgb) z folderu wyjściowego
         if camera and strip_camera_dir:
-            clean_parts = [p for p in rel_folder.parts if p.lower() != camera.lower()]
-            target_folder = output_dir / Path(*clean_parts) if clean_parts else output_dir
+            raw_parts = [p for p in rel_folder.parts if p.lower() != camera.lower()]
         else:
-            target_folder = output_dir / rel_folder
+            raw_parts = list(rel_folder.parts)
+
+        # Normalizacja połączonych folderów odległości i gestu (np. 1metr_closehand -> 1metr/closehand)
+        clean_parts = []
+        for p in raw_parts:
+            split_res = split_dist_gesture(p)
+            if split_res:
+                clean_parts.extend(split_res)
+            else:
+                clean_parts.append(p)
+
+        target_folder = output_dir / Path(*clean_parts) if clean_parts else output_dir
 
         selected_files = files[offset::stride]
         total_selected += len(selected_files)

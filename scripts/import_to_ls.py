@@ -21,7 +21,7 @@ from config import (
 )
 
 KNOWN_GESTURES = ["closehand", "openhand", "dislike", "shaka", "left", "right", "ok", "v"]
-KNOWN_DISTANCES = ["1_4metra", "1_7metra", "2metry"]
+KNOWN_DISTANCES = ["1metr", "1_4metra", "1_5metra", "1_7metra", "2_3metra", "2_5metra", "2metry"]
 
 
 def load_params():
