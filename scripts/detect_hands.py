@@ -179,9 +179,12 @@ def run_detection(
         with open(out_txt_path, "w", encoding="utf-8") as f:
             f.writelines(yolo_lines)
 
-        # Kopiowanie/zapis obrazu do train/images
+        # Kopiowanie/zapis obrazu do train/images (shutil.copy2 jest znacznie szybsze na macOS APFS niż re-encoding)
         out_img_path = train_images_dir / f"{unique_stem}.jpg"
-        cv2.imwrite(str(out_img_path), img)
+        if img_path.suffix.lower() in (".jpg", ".jpeg"):
+            shutil.copy2(img_path, out_img_path)
+        else:
+            cv2.imwrite(str(out_img_path), img)
 
     # 6. Zapis klas i metadanych YOLO
     classes_file = output_dir / "classes.txt"
