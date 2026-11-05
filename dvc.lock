@@ -6,17 +6,17 @@ stages:
     deps:
     - path: data/raw
       hash: md5
-      md5: cde0385a739d948b6643995928eae8c8.dir
-      size: 26302451
-      nfiles: 922
+      md5: 174ca84376c3bc5cd7ceed4b24668826.dir
+      size: 99665250
+      nfiles: 5713
     - path: scripts/detect_hands.py
       hash: md5
-      md5: f7ac7b30f05e0d02a0dba05d97d31376
-      size: 6576
+      md5: f7579f80f118b073c22470383cd08b5a
+      size: 9206
     - path: scripts/run_detect.py
       hash: md5
-      md5: 426afbadbf7f63b36af7a1d3936d901e
-      size: 2339
+      md5: dc93d557f8a63e2abc20a180313e48e9
+      size: 3284
     params:
       params.yaml:
         detect.max_hands: 2
@@ -24,32 +24,32 @@ stages:
     outs:
     - path: data/labeled
       hash: md5
-      md5: 2b09e486d5ebef151a466e036f73f11d.dir
-      size: 26310790
-      nfiles: 1845
+      md5: 0f35bf18f0341ee95672af23efcc3297.dir
+      size: 99793783
+      nfiles: 11427
   crop:
     cmd: python3 scripts/process_annotations.py --crop-only --padding 0 
       --output-dir data/processed
     deps:
     - path: data/annotations/dataset.json
       hash: md5
-      md5: d751713988987e9331980363e24189ce
-      size: 2
+      md5: 780e6856ba2f44107470f6a3ea13be42
+      size: 11591920
     - path: data/labeled
       hash: md5
-      md5: 2b09e486d5ebef151a466e036f73f11d.dir
-      size: 26310790
-      nfiles: 1845
+      md5: 0f35bf18f0341ee95672af23efcc3297.dir
+      size: 99793783
+      nfiles: 11427
     - path: scripts/process_annotations.py
       hash: md5
-      md5: b6e034785cbffa9b9a6e93e2ec43372c
-      size: 8030
+      md5: 06fc7a2cd2f541893af2a3506efe9a37
+      size: 7744
     params:
       params.yaml:
         crop.padding: 0
     outs:
     - path: data/processed
       hash: md5
-      md5: 27b1e519e5c57f03bc19574354ee8fec.dir
-      size: 6488
-      nfiles: 8
+      md5: ab690e7c4095c69da5c56a8d14ca53f7.dir
+      size: 4532814
+      nfiles: 5168

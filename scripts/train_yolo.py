@@ -197,10 +197,15 @@ def train_yolo(
         print(f"🏆 Najlepsze wagi modelu (best.pt): {best_weights_path}")
 
         if save_best_to_weights:
+            from datetime import datetime
+            date_str = datetime.now().strftime("%Y-%m-%d")
             WEIGHTS_DIR.mkdir(parents=True, exist_ok=True)
+            dated_weights = WEIGHTS_DIR / f"yolo_hand_detector_{date_str}.pt"
             target_weights = WEIGHTS_DIR / "yolo_hand_detector.pt"
+            shutil.copy2(best_weights_path, dated_weights)
             shutil.copy2(best_weights_path, target_weights)
-            print(f"💾 Skopiowano wagi produkcyjne do: {target_weights}")
+            print(f"💾 Zapisano wagi z datą: {dated_weights}")
+            print(f"💾 Zaktualizowano domyślne wagi: {target_weights}")
 
     # Ewaluacja na zbiorze walidacyjnym
     print("\n📊 Przeprowadzanie końcowej ewaluacji na zbiorze walidacyjnym (val)...")

@@ -476,53 +476,17 @@ def run_single_experiment(
     return res
 
 
-def run_all_gestures_experiments() -> List[Dict[str, Any]]:
+def run_all_gestures_experiments(selected_exp: Optional[str] = None) -> List[Dict[str, Any]]:
     """Uruchamia zestaw 5 wariantów badawczych dla wszystkich 8 gestów dłoni."""
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     WEIGHTS_DIR.mkdir(parents=True, exist_ok=True)
     LOGS_DIR.mkdir(parents=True, exist_ok=True)
 
+    date_str = time.strftime("%Y-%m-%d")
+
+    # Uporządkowanie: zaczynamy od wariantu z najwyższym wynikiem (ResNet-34 Hires 112x112)
     experiments_to_run = [
-        # Wariant 1: ResNet-18 Standard 64x64 baseline
-        {
-            "exp_id": "v1_res18_all8_base64",
-            "model_name": "resnet18",
-            "img_size": 64,
-            "batch_size": 32,
-            "epochs": 25,
-            "lr": 1e-3,
-            "dropout": 0.0,
-            "use_class_weights": False,
-            "patience": 10,
-            "freeze_backbone_epochs": 0,
-        },
-        # Wariant 2: ResNet-18 Hires 112x112 + Dropout 0.3
-        {
-            "exp_id": "v2_res18_all8_hires_drop",
-            "model_name": "resnet18",
-            "img_size": 112,
-            "batch_size": 32,
-            "epochs": 30,
-            "lr": 5e-4,
-            "dropout": 0.3,
-            "use_class_weights": False,
-            "patience": 12,
-            "freeze_backbone_epochs": 0,
-        },
-        # Wariant 3: ResNet-18 Hires 112x112 + Ważone wagi klas (balansowanie zbioru)
-        {
-            "exp_id": "v3_res18_all8_hires_weighted",
-            "model_name": "resnet18",
-            "img_size": 112,
-            "batch_size": 32,
-            "epochs": 30,
-            "lr": 5e-4,
-            "dropout": 0.2,
-            "use_class_weights": True,
-            "patience": 12,
-            "freeze_backbone_epochs": 0,
-        },
-        # Wariant 4: ResNet-34 Hires 112x112 - Głębsza sieć residualna
+        # Wariant 4 (NAJWYŻSZY WYNIK - 89.4%): ResNet-34 Hires 112x112
         {
             "exp_id": "v4_res34_all8_hires",
             "model_name": "resnet34",
@@ -535,7 +499,33 @@ def run_all_gestures_experiments() -> List[Dict[str, Any]]:
             "patience": 12,
             "freeze_backbone_epochs": 0,
         },
-        # Wariant 5: ResNet-18 Hires 112x112 + 3 epoki warmup głowicy
+        # Wariant 2 (Drugi wynik - 89.1%): ResNet-18 Hires 112x112 + Dropout 0.3
+        {
+            "exp_id": "v2_res18_all8_hires_drop",
+            "model_name": "resnet18",
+            "img_size": 112,
+            "batch_size": 32,
+            "epochs": 30,
+            "lr": 5e-4,
+            "dropout": 0.3,
+            "use_class_weights": False,
+            "patience": 12,
+            "freeze_backbone_epochs": 0,
+        },
+        # Wariant 3 (87.8%): ResNet-18 Hires 112x112 + Ważone wagi klas
+        {
+            "exp_id": "v3_res18_all8_hires_weighted",
+            "model_name": "resnet18",
+            "img_size": 112,
+            "batch_size": 32,
+            "epochs": 30,
+            "lr": 5e-4,
+            "dropout": 0.2,
+            "use_class_weights": True,
+            "patience": 12,
+            "freeze_backbone_epochs": 0,
+        },
+        # Wariant 5 (84.5%): ResNet-18 Hires 112x112 + 3 epoki warmup głowicy
         {
             "exp_id": "v5_res18_all8_hires_warmup",
             "model_name": "resnet18",
@@ -548,7 +538,25 @@ def run_all_gestures_experiments() -> List[Dict[str, Any]]:
             "patience": 12,
             "freeze_backbone_epochs": 3,
         },
+        # Wariant 1 (85.4%): ResNet-18 Standard 64x64 baseline
+        {
+            "exp_id": "v1_res18_all8_base64",
+            "model_name": "resnet18",
+            "img_size": 64,
+            "batch_size": 32,
+            "epochs": 25,
+            "lr": 1e-3,
+            "dropout": 0.0,
+            "use_class_weights": False,
+            "patience": 10,
+            "freeze_backbone_epochs": 0,
+        },
     ]
+
+    if selected_exp:
+        experiments_to_run = [e for e in experiments_to_run if selected_exp in e["exp_id"]]
+        if not experiments_to_run:
+            print(f"⚠️ Nie znaleziono eksperymentu pasującego do '{selected_exp}'. Uruchamiam wszystkie.")
 
     all_results = []
     for cfg in experiments_to_run:
@@ -568,6 +576,11 @@ def run_all_gestures_experiments() -> List[Dict[str, Any]]:
     best_model.load_state_dict(torch.load(best_exp["best_weights"], map_location="cpu"))
     best_model.eval()
 
+    # Zapis wag z dzisiejszą datą
+    dated_weights_pt = WEIGHTS_DIR / f"resnet_all8_best_{date_str}.pt"
+    shutil.copy2(best_exp["best_weights"], dated_weights_pt)
+    print(f"💾 Zapisano wagi PyTorch z datą: {dated_weights_pt}")
+
     export_path = WEIGHTS_DIR / "resnet_all8_best"
     export_model(
         model=best_model,
@@ -575,6 +588,10 @@ def run_all_gestures_experiments() -> List[Dict[str, Any]]:
         model_name="resnet_all8_best",
         input_size=(1, 3, best_exp["img_size"], best_exp["img_size"]),
     )
+    dated_torchscript = WEIGHTS_DIR / f"resnet_all8_best_{date_str}.torchscript.pt"
+    if (WEIGHTS_DIR / "resnet_all8_best.torchscript.pt").exists():
+        shutil.copy2(WEIGHTS_DIR / "resnet_all8_best.torchscript.pt", dated_torchscript)
+        print(f"📦 Zapisano model TorchScript z datą: {dated_torchscript}")
     print(f"📦 Zapisano model produkcyjny: {WEIGHTS_DIR / 'resnet_all8_best.torchscript.pt'}")
 
     return all_results
@@ -662,4 +679,8 @@ def save_summary_tables(results: List[Dict[str, Any]], out_dir: Path):
 
 
 if __name__ == "__main__":
-    run_all_gestures_experiments()
+    import argparse
+    parser = argparse.ArgumentParser(description="Trening i ewaluacja modeli ResNet dla 8 gestów dłoni")
+    parser.add_argument("--exp", type=str, default=None, help="Identyfikator konkretnego eksperymentu (np. 'v4' dla ResNet-34 Hires)")
+    args = parser.parse_args()
+    run_all_gestures_experiments(selected_exp=args.exp)
