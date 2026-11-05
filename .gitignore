@@ -44,3 +44,10 @@ logs/*
 *.zip
 *.log
 *.pt
+
+# Images (datasets / dumps)
+*.png
+*.jpg
+*.jpeg
+!reports/**/*.png
+!notebooks/reports/*.png
