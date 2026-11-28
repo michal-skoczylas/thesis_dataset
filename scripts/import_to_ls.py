@@ -21,7 +21,7 @@ from config import (
 )
 
 KNOWN_GESTURES = ["closehand", "openhand", "dislike", "shaka", "left", "right", "ok", "v"]
-KNOWN_DISTANCES = ["1metr", "1_4metra", "1_5metra", "1_7metra", "2_3metra", "2_5metra", "2metry"]
+KNOWN_DISTANCES = ["0_6metra", "1metr", "1_4metra", "1_5metra", "1_7metra", "2_3metra", "2_5metra", "2metry"]
 
 
 def load_params():
@@ -289,20 +289,41 @@ def import_dataset(
     print(f"   • Strategia podziału: {strategy.upper()} ({f'proporcja {ratio}' if strategy == 'ratio' else ''})")
     print(f"   • Wymuszenie czyszczenia (reassign): {'TAK' if reassign else 'NIE (tylko brakujące)'}")
 
-    user_sessions = partition_sessions(tasks_by_session, num_users=split_coop, strategy=strategy, ratio_str=ratio)
-
     created_project_ids = []
-    user_tasks_summary = []
-
     for u_idx, name in enumerate(names):
         cand_p_id = (u_idx + 1) if u_idx < 2 else None
         p_id = ensure_project(headers, project_id=cand_p_id, title=name)
         ensure_local_storage(headers, p_id)
         created_project_ids.append(p_id)
-
         if reassign:
             clear_project_tasks(headers, p_id)
 
+    if not reassign:
+        # Odfiltruj klatki już obecne w którymkolwiek projekcie, aby dzielić wyłącznie nowe sesje
+        existing_urls_all = set()
+        for p_id in created_project_ids:
+            resp = requests.get(f"{LABEL_STUDIO_URL}/api/projects/{p_id}/tasks?page_size=10000", headers=headers)
+            if resp.status_code == 200:
+                existing_data = resp.json()
+                if isinstance(existing_data, list):
+                    existing_urls_all.update(t.get("data", {}).get("image") for t in existing_data if "data" in t)
+        filtered_sessions = {}
+        for sess, sess_tasks in tasks_by_session.items():
+            pending = [t for t in sess_tasks if t.get("data", {}).get("image") not in existing_urls_all]
+            if pending:
+                filtered_sessions[sess] = pending
+        tasks_by_session = filtered_sessions
+        new_total = sum(len(ts) for ts in tasks_by_session.values())
+        print(f"🆕 Do zaimportowania pozostało {new_total} nowych klatek w {len(tasks_by_session)} nowych sesjach.")
+        if new_total == 0:
+            print("✅ Wszystkie zadania są już zaimportowane w projektach Label Studio.")
+            return
+
+    user_sessions = partition_sessions(tasks_by_session, num_users=split_coop, strategy=strategy, ratio_str=ratio)
+
+    user_tasks_summary = []
+
+    for u_idx, (name, p_id) in enumerate(zip(names, created_project_ids)):
         sessions = user_sessions[u_idx]
         tasks = [t for s in sessions for t in tasks_by_session[s]]
         user_tasks_summary.append((name, p_id, len(sessions), len(tasks), sessions))
