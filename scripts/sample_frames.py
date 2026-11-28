@@ -14,12 +14,14 @@ from convert_grayscale import detect_and_convert_image
 VALID_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".webp", ".tif", ".tiff"}
 
 KNOWN_DISTANCES = [
-    "1metr", "1_4metra", "1_5metra", "1_7metra", "2_3metra", "2_5metra", "2metry",
-    "1m", "1.4m", "1.5m", "1.7m", "2.3m", "2.5m", "2.0m", "2m"
+    "0_6metra", "1metr", "1_4metra", "1_5metra", "1_7metra", "2_3metra", "2_5metra", "2metry",
+    "0.6m", "60cm", "1m", "1.4m", "1.5m", "1.7m", "2.3m", "2.5m", "2.0m", "2m"
 ]
 GESTURE_MAP = {
     "l_left": "left",
     "l_right": "right",
+    "l_lewa": "left",
+    "l_prawa": "right",
     "left": "left",
     "right": "right",
     "closehand": "closehand",

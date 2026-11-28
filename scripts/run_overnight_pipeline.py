@@ -159,6 +159,21 @@ def generate_master_overnight_report(date_str: str, dated_weights_dir: Path, dat
         except Exception:
             pass
 
+    import json
+    manifest_info = {}
+    manifest_path = PROJECT_ROOT / "data" / "dataset_manifest.json"
+    if manifest_path.exists():
+        try:
+            with open(manifest_path, "r", encoding="utf-8") as mf:
+                manifest_info = json.load(mf)
+        except Exception:
+            pass
+
+    total_images = manifest_info.get("total_images", "N/A")
+    total_crops = manifest_info.get("total_crops", "N/A")
+    train_images = manifest_info.get("train_images", "N/A")
+    val_images = manifest_info.get("val_images", "N/A")
+
     content = f"""# 🏆 Raport Treningu Nocnego z Datą: {date_str}
 
 Raport wygenerowany automatycznie po pełnym przetrenowaniu dwustopniowego systemu detekcji i klasyfikacji gestów dłoni.
@@ -166,11 +181,11 @@ Raport wygenerowany automatycznie po pełnym przetrenowaniu dwustopniowego syste
 ---
 
 ## 1. Zbiór Danych (Stan na {date_str})
-- **Liczba klatek w zbiorze**: 5 130 klatek
-- **Liczba dłoni (cropów)**: 5 123 wycinki (+3 467 nowych dłoni dodanych w tej sesji)
+- **Liczba klatek w zbiorze**: {total_images} klatek
+- **Liczba dłoni (cropów)**: {total_crops} wycinków
 - **Podział chronologiczny (Temporal Split 80/20)**:
-  - Trening: 4 106 klatek / 4 098 cropów
-  - Walidacja: 1 024 klatki / 1 025 cropów
+  - Trening: {train_images} klatek
+  - Walidacja: {val_images} klatek
 - **Liczba klas gestów**: 8 (`closehand`, `dislike`, `left`, `ok`, `openhand`, `right`, `shaka`, `v`)
 
 ---

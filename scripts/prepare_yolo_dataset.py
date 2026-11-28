@@ -43,8 +43,8 @@ MANIFEST_PATH = DATA_DIR / "dataset_manifest.json"
 # Kanoniczne klasy gestów w projekcie
 KNOWN_GESTURES = ["closehand", "openhand", "dislike", "shaka", "left", "right", "ok", "v"]
 KNOWN_DISTANCES = [
-    "1metr", "1_4metra", "1_5metra", "1_7metra", "2_3metra", "2_5metra", "2metry",
-    "1m", "1.4m", "1.5m", "1.7m", "2.3m", "2.5m", "2.0m", "2m"
+    "0_6metra", "1metr", "1_4metra", "1_5metra", "1_7metra", "2_3metra", "2_5metra", "2metry",
+    "0.6m", "60cm", "1m", "1.4m", "1.5m", "1.7m", "2.3m", "2.5m", "2.0m", "2m"
 ]
 
 
