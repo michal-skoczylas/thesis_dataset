@@ -1,0 +1,6 @@
+Eksperyment,Model,Rozdzielczość,Ważenie Klas,Val Acc (%),Macro F1 (%),CloseHand F1,OpenHand F1,Czas (s),Parametry,dislike F1,left F1,ok F1,right F1,shaka F1,v F1
+v4_res34_all8_hires,resnet34,112x112,NIE,96.40%,96.41%,95.7%,96.8%,550.6,"21,288,776",96.6%,95.8%,97.0%,98.0%,95.8%,95.6%
+v2_res18_all8_hires_drop,resnet18,112x112,NIE,96.32%,96.27%,96.2%,96.8%,343.5,"11,180,616",98.3%,95.0%,98.5%,96.5%,95.1%,93.8%
+v3_res18_all8_hires_weighted,resnet18,112x112,TAK,96.40%,96.39%,96.3%,96.8%,354.7,"11,180,616",98.3%,95.0%,97.7%,95.3%,96.2%,95.5%
+v5_res18_all8_hires_warmup,resnet18,112x112,NIE,96.32%,96.39%,95.7%,95.8%,322.9,"11,180,616",98.7%,93.4%,98.1%,98.8%,95.9%,94.6%
+v1_res18_all8_base64,resnet18,64x64,NIE,95.18%,95.13%,95.5%,96.1%,148.3,"11,180,616",97.8%,92.6%,96.6%,94.9%,92.9%,94.6%
